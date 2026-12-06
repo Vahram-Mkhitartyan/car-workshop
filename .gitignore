@@ -1,0 +1,10 @@
+.DS_Store
+*.blend
+*.blend[0-9]
+*.glb
+/work/
+/outputs/
+/src/main.js
+/src/mustang.js
+/src/engine-bay.js
+/src/style.css

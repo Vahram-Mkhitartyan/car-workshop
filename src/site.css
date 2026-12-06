@@ -1,0 +1,115 @@
+:root {
+  --red: #e62b21;
+  --accent: #ff6a5f;
+  --paper: #f1ece5;
+  --muted: #b5ada7;
+  --gutter: clamp(1.25rem, 6vw, 7rem);
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--paper); background: #080809; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: .35rem; }
+.site-header {
+  position: absolute; inset: 0 0 auto; z-index: 3;
+  padding: 1.5rem var(--gutter);
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+}
+.site-header nav { display: flex; gap: clamp(.7rem, 3vw, 2.8rem); font-size: .83rem; }
+.site-header a, footer a { text-decoration: none; }
+.brand { font-weight: 900; letter-spacing: -.08em; font-size: clamp(1.1rem, 3vw, 1.8rem); }
+.brand span, em { color: var(--accent); }
+.experience { height: 100dvh; }
+.experience.is-ready { height: 1590dvh; }
+.screen {
+  position: sticky; top: 0; height: 100dvh; isolation: isolate; overflow: clip;
+  background: radial-gradient(ellipse at 52% 63%, #181517, #050506 72%);
+}
+#scene { display: block; width: 100%; height: 100%; }
+.hero, #bay-caption, #finale { position: absolute; left: var(--gutter); bottom: clamp(3rem, 10vh, 8rem); }
+.hero { max-width: min(37rem, 86vw); }
+.kicker, #bay-caption-kicker, .film-strip {
+  color: var(--accent); font: 600 .7rem ui-monospace, monospace; text-transform: uppercase; letter-spacing: .17em;
+}
+h1, h2, #bay-caption strong {
+  font-family: "Arial Narrow", "Helvetica Neue", system-ui, sans-serif;
+  font-weight: 900; line-height: .88; letter-spacing: -.077em;
+}
+h1 { margin: .3em 0 .24em; font-size: clamp(3rem, 8vw, 8.5rem); text-transform: uppercase; }
+h2 { margin: .25em 0 .4em; font-size: clamp(2.7rem, 7vw, 6.5rem); }
+em { font-style: normal; }
+.hero-desc, .contact p:not(.kicker) { color: var(--muted); max-width: 32ch; }
+.start, .action {
+  display: inline-flex; align-items: center; gap: 1rem; font: inherit;
+  color: var(--paper); background: transparent; border: 0; border-bottom: 1px solid var(--red);
+  padding: .65rem 0; text-decoration: none; cursor: pointer;
+}
+.start span { color: var(--accent); }
+#model-status { position: absolute; right: var(--gutter); bottom: 1.8rem; color: var(--muted); font-size: .8rem; }
+#bay-caption { pointer-events: none; text-shadow: 0 2px 16px #000; }
+#bay-caption strong { display: block; margin-top: .4rem; font-size: clamp(2rem, 5vw, 4.5rem); }
+#finale h2 { font-size: clamp(3rem, 7vw, 7rem); }
+.film-strip {
+  position: absolute; display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; left: var(--gutter); right: var(--gutter); bottom: 1.45rem;
+}
+.film-strip i { width: min(35vw, 16rem); height: 2px; background: #544845; }
+.film-strip b { display: block; height: 100%; width: 100%; transform: scaleX(0); transform-origin: left; background: var(--red); }
+.chapter-nav {
+  position: absolute; top: 1.35rem; right: var(--gutter); display: flex; flex-wrap: wrap;
+  justify-content: flex-end; gap: .45rem; max-width: calc(100% - 2 * var(--gutter));
+}
+.chapter-nav button {
+  color: var(--paper); background: #120f10e8; border: 1px solid #766461;
+  padding: .55rem .65rem; font: 600 .7rem ui-monospace, monospace; cursor: pointer;
+}
+.chapter-nav button[aria-current="true"] { border-color: var(--accent); color: var(--accent); }
+.workshop-note {
+  position: absolute; right: var(--gutter); bottom: 8dvh; width: min(22rem, 85vw);
+  border-top: 2px solid var(--red); background: #120f10ed; padding: .8rem 1.15rem 1rem;
+}
+.workshop-note h2 { font-size: clamp(1.2rem, 2.7vw, 2.1rem); margin: .4em 0 .6em; letter-spacing: -.04em; }
+.workshop-note summary { color: var(--paper); font-size: .8rem; cursor: pointer; }
+.workshop-note details p { color: var(--muted); margin-bottom: 0; font-size: .88rem; line-height: 1.5; }
+.drive-controls {
+  position: absolute; right: var(--gutter); bottom: 4rem; display: grid; gap: .55rem; justify-items: end;
+}
+.drive-controls output { font: 700 1rem ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+#gas-pedal {
+  position: relative; width: 60px; height: 116px; padding: 9px;
+  border: 1px solid #8b929b; border-radius: 16px 14px 11px 11px / 19px 18px 10px 10px;
+  background: linear-gradient(105deg, #555d66, #cad0d5 23%, #818b95 66%, #4b535d);
+  box-shadow: inset 1px 0 1px #ffffff90, inset -2px -3px 4px #11151b, 0 5px 0 #272d36, 0 10px 20px #000a;
+  cursor: pointer; touch-action: none; user-select: none; transform-origin: bottom center;
+  transform: perspective(260px) rotateX(-9deg) rotate(-7deg);
+  transition: transform .14s ease, box-shadow .14s ease;
+}
+#gas-pedal span {
+  display: block; width: 100%; height: 100%; border-radius: 8px;
+  background: repeating-linear-gradient(to bottom, #22252a 0 6px, #111318 6px 9px, transparent 9px 15px);
+}
+#gas-pedal:is(:active, [data-pressed]) {
+  transform: perspective(260px) rotateX(17deg) rotate(-7deg) translateY(4px);
+  box-shadow: inset 1px 0 1px #ffffff90, inset -2px -3px 4px #11151b, 0 2px 0 #272d36, 0 4px 12px #000a;
+}
+.pedal-hint { color: var(--muted); font-size: .72rem; }
+.services, .contact { padding: clamp(4rem, 10vw, 9rem) var(--gutter); }
+.services { color: #181414; background: #eae4dc; }
+.services :is(.kicker, em) { color: #aa271f; }
+.service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 4vw, 4rem); }
+.service-grid article { border-top: 1px solid #9c8c85; }
+.service-grid h3 { font-size: clamp(1.2rem, 2.3vw, 2rem); letter-spacing: -.035em; }
+.service-grid p { color: #503f3b; max-width: 32ch; line-height: 1.6; }
+.contact { background: #191112; }
+footer { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem var(--gutter); }
+@media (max-width: 675px) {
+  .service-grid { grid-template-columns: 1fr; }
+  .hero { bottom: 12vh; }
+  .workshop-note { bottom: 3.2rem; }
+  .screen:has(.workshop-note:not([hidden])) #bay-caption { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .experience.is-ready { height: 100dvh; }
+}

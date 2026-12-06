@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Explore an Apex Forge Supra build, from the 2JZ engine bay to the first drive.">
+    <title>Apex Forge — Built Beyond Stock</title>
+    <link rel="stylesheet" href="./src/site.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Apex Forge home">APEX<span>FORGE</span></a>
+      <nav aria-label="Main navigation"><a href="#services">Services</a><a href="#contact">Build inquiry ↗</a></nav>
+    </header>
+    <main id="top">
+      <section class="experience" aria-label="Supra build film">
+      <div class="screen">
+      <canvas id="scene" aria-label="Red Toyota Supra Mk4 in a studio"></canvas>
+      <div class="hero" id="hero">
+        <p class="kicker">Toyota Supra MK4 / 2JZ</p>
+        <h1>Built beyond<br><em>stock.</em></h1>
+        <p class="hero-desc">A Supra build, from the first turn of a wrench to the first drive.</p>
+        <button class="start" id="start-build" type="button" hidden>Scroll into the build <span aria-hidden="true">↓</span></button>
+      </div>
+      <p id="model-status" role="status">Loading the Supra…</p>
+      <div id="bay-caption" hidden><span id="bay-caption-kicker">2JZ / Charge system</span><strong id="bay-caption-title">Charge pipe</strong></div>
+      <aside class="workshop-note" id="workshop-note" aria-labelledby="workshop-title" hidden>
+        <p class="kicker">Workshop notes</p>
+        <h2 id="workshop-title"></h2>
+        <details id="workshop-details">
+          <summary>See what changed</summary>
+          <p id="workshop-description"></p>
+        </details>
+      </aside>
+      <nav class="chapter-nav" id="chapter-nav" aria-label="Build chapters" hidden>
+        <button type="button" data-shot="2.2">Engine</button>
+        <button type="button" data-shot="7.12">Brakes</button>
+        <button type="button" data-shot="10.57">Exhaust</button>
+        <button type="button" data-shot="14.75">First drive</button>
+      </nav>
+      <div id="finale" hidden>
+        <h2>Built beyond stock.</h2>
+        <a class="action" href="#services">Explore the services ↓</a>
+      </div>
+      <div class="drive-controls" id="drive-controls" hidden>
+        <output id="drive-speed" aria-label="Speed in kilometers per hour">0 km/h</output>
+        <button id="gas-pedal" type="button" aria-label="Hold to accelerate"><span aria-hidden="true"></span></button>
+        <small class="pedal-hint" aria-hidden="true">Hold to accelerate</small>
+      </div>
+      <div class="film-strip" id="film-strip" hidden aria-hidden="true"><span id="film-chapter">The Supra</span><i><b id="film-progress"></b></i></div>
+      </div>
+      </section>
+      <section id="services" class="services">
+        <p class="kicker">The workshop</p>
+        <h2>What goes into<br><em>the build.</em></h2>
+        <div class="service-grid">
+          <article><h3>Engine &amp; boost</h3><p>Turbo hardware, intake routing and charge piping built around your power goals.</p></article>
+          <article><h3>Brakes &amp; wheels</h3><p>Brake packages, wheel fitment and stance for how you actually drive.</p></article>
+          <article><h3>Exhaust</h3><p>Exhaust hardware and finish selected for the sound and look you’re after.</p></article>
+        </div>
+      </section>
+      <section id="contact" class="contact">
+        <p class="kicker">Build inquiries</p>
+        <h2>What are you driving?</h2>
+        <p>Tell us the year, model, current setup, and what you want to change.</p>
+        <a class="action" href="mailto:build@apexforge.example?subject=Apex%20Forge%20build%20inquiry">Book a build ↗</a>
+      </section>
+    </main>
+    <footer><a class="brand" href="#top">APEX<span>FORGE</span></a><a href="#top">Back to top ↑</a></footer>
+
+    <script type="importmap">
+      { "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" } }
+    </script>
+    <script type="module" src="./src/preview.js"></script>
+  </body>
+</html>
