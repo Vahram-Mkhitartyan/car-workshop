@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { loadSupra } from './supra.js';
-import { createGarage } from './garage.js';
+import { createGarage } from './garage.js?v=enclosed-workshop';
 
 const canvas = document.querySelector('#scene');
+const studioBackdrop = document.querySelector('#studio-backdrop');
 const status = document.querySelector('#model-status');
 const caption = document.querySelector('#bay-caption');
 const captionTitle = document.querySelector('#bay-caption-title');
@@ -13,19 +14,38 @@ const startBuild = document.querySelector('#start-build');
 const filmStrip = document.querySelector('#film-strip');
 const filmChapter = document.querySelector('#film-chapter');
 const filmProgress = document.querySelector('#film-progress');
+const filmDestination = document.querySelector('#film-destination');
+const filmTarget = document.querySelector('#film-target');
+const sceneName = scroll => scroll < 1.4 ? 'The Supra' : scroll < 5.04 ? 'Engine bay'
+  : scroll < 6.32 ? 'Side profile' : scroll < 9.12 ? 'Wheels & brakes'
+  : scroll < 12.02 ? 'Exhaust' : 'First drive';
 const chapterNav = document.querySelector('#chapter-nav');
 const chapterButtons = [...chapterNav.querySelectorAll('button')];
 const note = document.querySelector('#workshop-note');
 const noteTitle = document.querySelector('#workshop-title');
-const noteDetails = document.querySelector('#workshop-details');
+const partLeader = document.querySelector('#part-leader');
 const noteDescription = document.querySelector('#workshop-description');
 const driveControls = document.querySelector('#drive-controls');
+const doorControl = document.querySelector('#door-control');
+const openDoor = document.querySelector('#open-door');
 const gasPedal = document.querySelector('#gas-pedal');
-const driveSpeed = document.querySelector('#drive-speed');
+const speedometer = document.querySelector('#speedometer');
 const workshop = [
-  ['Inside the 2JZ', 'The blue charge pipe and copper connector show the route into the bay. The bronze brace is the last piece to go in.'],
-  ['Behind the spokes', 'The wheel slides aside to expose the gold caliper. A satin silver rotor takes the place of the original before the wheel returns.'],
-  ['At the tailpipe', 'The original exhaust slides out from under the rear bumper. The replacement has the same fit with a satin titanium-style finish.']
+  ['Charge piping', 'The blue pipe and copper connector are seated in the 2JZ bay.'],
+  ['Satin silver rotor', 'The new rotor seats behind the gold caliper.'],
+  ['Titanium-look exhaust', 'The satin-finished exhaust seats under the rear bumper.']
+];
+const comparison = document.querySelector('#build-compare');
+const stockPart = document.querySelector('#stock-part');
+const builtPart = document.querySelector('#built-part');
+const stockColumn = document.querySelector('#compare-before');
+const builtColumn = document.querySelector('#compare-after');
+const compareDelta = document.querySelector('#compare-delta');
+const compareValue = compareDelta.querySelector('strong');
+const comparisons = [
+  { start: 2.14, reveal: 3.51, end: 5.03, stock: 'Factory turbos', built: 'Upgraded turbo setup', delta: '+312 hp' },
+  { start: 7.12, reveal: 8.4, end: 9.12, stock: 'Factory rotor', built: 'Big brake kit', delta: '+48 mm', label: 'Illustrative rotor diameter increase' },
+  { start: 10.54, reveal: 11.55, end: 12.02, stock: 'Original exhaust', built: 'Titanium-look exhaust', delta: 'Satin finish', label: 'Finish upgrade' }
 ];
 const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1, .1, 330);
@@ -139,24 +159,39 @@ async function start() {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   stage.classList.add('is-ready');
   startBuild.hidden = reducedMotion.matches;
+  let timelineScroll = null;
+  let lastTimelineFrame = null;
+  let chapterJump = false;
   startBuild.addEventListener('click', () => {
     window.scrollTo({ top: stage.offsetTop + canvas.clientHeight * 1.35, behavior: 'smooth' });
   });
   chapterButtons.forEach(button => button.addEventListener('click', () => {
-    window.scrollTo({ top: stage.offsetTop + canvas.clientHeight * Number(button.dataset.shot) });
+    const top = window.scrollY + stage.getBoundingClientRect().top;
+    chapterJump = true;
+    window.scrollTo({ top: top + canvas.clientHeight * Number(button.dataset.shot), behavior: 'instant' });
+    queueFrame();
   }));
   let lastNote = -1;
+  const calloutPoint = new THREE.Vector3();
+  const calloutBounds = new THREE.Box3();
   let frame = 0;
   let departureActive = false;
+  let doorStarted = null;
   let throttle = false;
   let lastDriveFrame = null;
   let speed = 0;
   let travel = 0;
-  const topSpeed = 24;
+  const topSpeedKmh = 200;
+  const topSpeed = topSpeedKmh / 3.6;
   const roadDistance = 225;
   const doorwayCamera = new THREE.Vector3(1.38, 1.32, 4.45);
   const roadTarget = new THREE.Vector3(0, -.03, -18);
   const queueFrame = () => { if (!frame) frame = requestAnimationFrame(draw); };
+  openDoor.addEventListener('click', () => {
+    if (doorStarted !== null) return;
+    doorStarted = performance.now();
+    queueFrame();
+  });
   function setThrottle(pressed) {
     throttle = pressed && departureActive && travel < roadDistance;
     queueFrame();
@@ -185,7 +220,26 @@ async function start() {
     camera.aspect = width / Math.max(1, height);
     camera.updateProjectionMatrix();
     const distance = Math.max(1, 1.05 / camera.aspect);
-    const scroll = Math.max(0, -stage.getBoundingClientRect().top) / Math.max(1, height);
+    const rawScroll = Math.max(0, -stage.getBoundingClientRect().top) / Math.max(1, height);
+    const timelineEnd = Math.max(0, (stage.offsetHeight - height) / Math.max(1, height));
+    const targetScroll = Math.min(rawScroll, timelineEnd);
+    if (timelineScroll === null || chapterJump || reducedMotion.matches) {
+      timelineScroll = targetScroll;
+      chapterJump = false;
+    } else {
+      const dt = lastTimelineFrame === null ? 1 / 60
+        : THREE.MathUtils.clamp((now - lastTimelineFrame) / 1000, 0, .05);
+      const gap = targetScroll - timelineScroll;
+      const readableSwap = (timelineScroll >= 7.63 && timelineScroll <= 8.44)
+        || (timelineScroll >= 10.6 && timelineScroll <= 11.59);
+      const maxStep = (readableSwap ? .46 : 1.35) * dt;
+      const easedStep = gap * (1 - Math.exp(-10 * dt));
+      timelineScroll = Math.abs(gap) < .001 ? targetScroll
+        : timelineScroll + THREE.MathUtils.clamp(easedStep, -maxStep, maxStep);
+    }
+    const catchingUp = timelineScroll !== targetScroll;
+    lastTimelineFrame = catchingUp ? now : null;
+    const scroll = timelineScroll;
     hero.hidden = scroll > .32;
     chapterNav.hidden = reducedMotion.matches || scroll < .55 || scroll >= 13.8;
     const currentChapter = scroll < 1.4 ? -1 : scroll < 6.32 ? 0
@@ -194,48 +248,52 @@ async function start() {
       if (index === currentChapter) button.setAttribute('aria-current', 'true');
       else button.removeAttribute('aria-current');
     });
-    const noteIndex = scroll >= 2.14 && scroll < 5.03 ? 0
-      : scroll >= 7.12 && scroll < 9.12 ? 1
-      : scroll >= 10.5 && scroll < 12.02 ? 2 : -1;
-    note.hidden = reducedMotion.matches || noteIndex < 0;
-    if (noteIndex >= 0 && noteIndex !== lastNote) {
-      [noteTitle.textContent, noteDescription.textContent] = workshop[noteIndex];
-      noteDetails.open = false;
-    }
-    lastNote = noteIndex;
     filmStrip.hidden = reducedMotion.matches;
-    filmChapter.textContent = scroll < 1.4 ? 'The Supra' : scroll < 5.04 ? 'Engine bay'
-      : scroll < 6.32 ? 'Side profile' : scroll < 9.12 ? 'Wheels & brakes'
-      : scroll < 12.02 ? 'Exhaust' : 'First drive';
+    const currentShot = sceneName(scroll);
+    const targetShot = sceneName(targetScroll);
+    const showDestination = Math.abs(targetScroll - scroll) > .18;
+    filmChapter.textContent = currentShot;
+    filmDestination.hidden = filmTarget.hidden = !showDestination;
+    if (showDestination) {
+      filmDestination.textContent = targetShot === currentShot ? 'Catching up…' : `Heading to ${targetShot}`;
+      filmTarget.style.left = `${Math.min(1, targetScroll / 14.67) * 92}%`;
+    }
     const move = reducedMotion.matches ? 1 : THREE.MathUtils.smoothstep(scroll, 0, 1.232);
     const closeup = reducedMotion.matches ? 0 : THREE.MathUtils.smoothstep(scroll, 1.48, 2.22);
     const side = reducedMotion.matches ? 0 : THREE.MathUtils.smoothstep(scroll, 5.03, 6.12);
     const rear = reducedMotion.matches ? 0 : THREE.MathUtils.smoothstep(scroll, 9.12, 10.54);
     const finale = reducedMotion.matches ? 0 : THREE.MathUtils.smoothstep(scroll, 12.02, 13.88);
-    const garage = reducedMotion.matches ? 0 : THREE.MathUtils.smoothstep(scroll, 13.72, 14.54);
+    const garage = reducedMotion.matches ? 0 : THREE.MathUtils.smoothstep(scroll, 13.05, 14.67);
     const headlights = reducedMotion.matches ? 0 : THREE.MathUtils.smoothstep(scroll, 14.1, 14.37);
     const doorway = reducedMotion.matches ? 0 : THREE.MathUtils.smoothstep(scroll, 13.97, 14.67);
     if (reducedMotion.matches || scroll < 13.9) {
       departureActive = false;
+      doorStarted = null;
       throttle = false;
       lastDriveFrame = null;
       speed = 0;
       travel = 0;
     }
-    if (doorway === 1) departureActive = true;
+    const doorProgress = doorStarted === null ? 0 : THREE.MathUtils.smoothstep(now - doorStarted, 0, 2100);
+    if (doorway === 1 && doorProgress === 1) departureActive = true;
+    doorControl.hidden = doorway < 1 || departureActive || rawScroll > 14.94;
+    openDoor.disabled = doorStarted !== null;
+    openDoor.textContent = doorStarted === null ? 'Open garage door' : 'Opening…';
     const departing = departureActive;
     if (departing && travel < roadDistance) {
       const dt = lastDriveFrame === null ? 0 : Math.min(.05, Math.max(0, (now - lastDriveFrame) / 1000));
-      const nextSpeed = THREE.MathUtils.clamp(speed + (throttle ? 6.5 : -2.1) * dt, 0, topSpeed);
+      const nextSpeed = THREE.MathUtils.clamp(speed + (throttle ? 10 : -2.1) * dt, 0, topSpeed);
       travel = Math.min(roadDistance, travel + (speed + nextSpeed) * .5 * dt);
       speed = nextSpeed;
     }
     const drive = travel / roadDistance;
     const driving = departing && drive < 1 && (throttle || speed > 0);
     lastDriveFrame = driving ? now : null;
-    driveControls.hidden = !departing || drive >= 1 || scroll > 14.94;
+    driveControls.hidden = !departing || drive >= 1 || rawScroll > 14.94;
     gasPedal.toggleAttribute('data-pressed', throttle && !driveControls.hidden);
-    driveSpeed.value = `${Math.round(speed * 3.6)} km/h`;
+    const kmh = speed * 3.6;
+    speedometer.style.setProperty('--needle-angle', `${-120 + 240 * Math.min(kmh / topSpeedKmh, 1)}deg`);
+    speedometer.setAttribute('aria-valuenow', String(Math.round(kmh)));
     const wheelShot = frontWheel.children.length && !reducedMotion.matches
       ? THREE.MathUtils.smoothstep(scroll, 6.32, 7.15) : 0;
     const wheelOff = THREE.MathUtils.smoothstep(scroll, 7.05, 7.7) *
@@ -245,7 +303,7 @@ async function start() {
     const opening = reducedMotion.matches ? 1 : THREE.MathUtils.smoothstep(move, .57, .97);
     root.rotation.y = THREE.MathUtils.degToRad(100 * (1 - move));
     root.position.z = -travel;
-    setGarage(departing ? 1 : garage, departing ? 1 : headlights);
+    setGarage(departing ? 1 : garage, departing ? 1 : headlights, doorProgress);
     const hoodClose = THREE.MathUtils.smoothstep(finale, .32, .94);
     hinge.rotation.x = .98 * opening * (1 - hoodClose);
     camera.position.set(lerp(-4.4, -.55) * distance, lerp(2.1, 2.38), lerp(-9.2, -7.35) * distance);
@@ -295,6 +353,12 @@ async function start() {
     camera.position.lerp(doorwayCamera, doorwayBlend);
     cameraTarget.lerp(roadTarget, doorwayBlend);
     camera.lookAt(cameraTarget);
+    const backdropShift = reducedMotion.matches ? 0 : camera.position.x;
+    studioBackdrop.style.setProperty('--wall-drift', `${backdropShift * -9}px`);
+    studioBackdrop.style.setProperty('--wall-angle', `${backdropShift * .42}deg`);
+    studioBackdrop.style.setProperty('--floor-drift', `${backdropShift * -15}px`);
+    studioBackdrop.style.opacity = departing ? 0 : 1 - garage;
+    canvas.parentElement.style.setProperty('--evening-opacity', String(doorProgress));
     root.updateMatrixWorld(true);
     hoodBounds.setFromObject(hoodPanel).getCenter(hoodCenter);
     engine.getWorldPosition(bayCenter);
@@ -363,21 +427,57 @@ async function start() {
     if (finale > .18) caption.hidden = true;
     finaleCopy.hidden = reducedMotion.matches || drive < .82;
     filmProgress.style.transform = `scaleX(${Math.min(1, scroll / 14.67) * .92 + drive * .08})`;
+    const noteIndex = scroll >= 3.51 && scroll < 3.89 ? 0
+      : scroll >= 8.4 && scroll < 8.64 ? 1
+      : scroll >= 11.55 && scroll < 12.02 ? 2 : -1;
+    const targetPart = [chargeParts[0], silverRotor, newExhaust][noteIndex];
+    const activeNote = targetPart ? noteIndex : -1;
+    const spec = comparisons.find(shot => scroll >= shot.start && scroll < shot.end);
+    comparison.hidden = reducedMotion.matches || !spec;
+    if (!comparison.hidden) {
+      const revealed = scroll >= spec.reveal;
+      stockPart.textContent = spec.stock;
+      builtPart.textContent = revealed ? spec.built : '—';
+      stockColumn.classList.toggle('is-current', !revealed);
+      builtColumn.classList.toggle('is-current', revealed);
+      compareDelta.hidden = !revealed;
+      compareValue.textContent = spec.delta;
+      compareDelta.querySelector('small').textContent = spec.label ?? 'Illustrative build target';
+    }
+    note.hidden = reducedMotion.matches || activeNote < 0;
+    partLeader.hidden = true;
+    if (!note.hidden) {
+      if (activeNote !== lastNote) {
+        [noteTitle.textContent, noteDescription.textContent] = workshop[noteIndex];
+      }
+      if (width >= 1000 && targetPart) {
+        camera.updateMatrixWorld(true);
+        calloutBounds.setFromObject(targetPart).getCenter(calloutPoint).project(camera);
+        const viewport = canvas.getBoundingClientRect();
+        const card = note.getBoundingClientRect();
+        const dx = viewport.left + (calloutPoint.x + 1) * width / 2 - card.left;
+        const dy = viewport.top + (1 - calloutPoint.y) * height / 2 - (card.top + card.height / 2);
+        if (dx < -12 && Math.abs(calloutPoint.x) < 1 && Math.abs(calloutPoint.y) < 1 && Math.abs(calloutPoint.z) < 1) {
+          partLeader.style.width = `${Math.hypot(dx, dy)}px`;
+          partLeader.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
+          partLeader.hidden = false;
+        }
+      }
+    }
+    lastNote = activeNote;
     renderer.render(scene, camera);
-    if (driving) frame = requestAnimationFrame(draw);
+    if (driving || catchingUp || (doorStarted !== null && doorProgress < 1)) queueFrame();
   }
 
   function resize() {
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
-    draw();
+    queueFrame();
   }
 
   resize();
   status.hidden = true;
   addEventListener('resize', resize);
-  addEventListener('scroll', () => {
-    if (!frame) frame = requestAnimationFrame(draw);
-  }, { passive: true });
+  addEventListener('scroll', queueFrame, { passive: true });
   reducedMotion.addEventListener('change', () => {
     startBuild.hidden = reducedMotion.matches;
     resize();

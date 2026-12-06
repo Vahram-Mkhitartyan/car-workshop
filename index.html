@@ -15,6 +15,7 @@
     <main id="top">
       <section class="experience" aria-label="Supra build film">
       <div class="screen">
+      <div class="studio-backdrop" id="studio-backdrop" aria-hidden="true"></div>
       <canvas id="scene" aria-label="Red Toyota Supra Mk4 in a studio"></canvas>
       <div class="hero" id="hero">
         <p class="kicker">Toyota Supra MK4 / 2JZ</p>
@@ -25,14 +26,20 @@
       <p id="model-status" role="status">Loading the Supra…</p>
       <div id="bay-caption" hidden><span id="bay-caption-kicker">2JZ / Charge system</span><strong id="bay-caption-title">Charge pipe</strong></div>
       <aside class="workshop-note" id="workshop-note" aria-labelledby="workshop-title" hidden>
-        <p class="kicker">Workshop notes</p>
+        <span class="part-leader" id="part-leader" aria-hidden="true" hidden></span>
         <h2 id="workshop-title"></h2>
-        <details id="workshop-details">
-          <summary>See what changed</summary>
-          <p id="workshop-description"></p>
-        </details>
+        <p id="workshop-description"></p>
       </aside>
+      <section class="build-compare" id="build-compare" aria-label="Stock and built comparison" hidden>
+        <p class="kicker">Before / After</p>
+        <div class="compare-options">
+          <div id="compare-before" class="is-current"><span>Stock</span><strong id="stock-part"></strong></div>
+          <div id="compare-after"><span>Built</span><strong id="built-part"></strong></div>
+        </div>
+        <p id="compare-delta" hidden><strong></strong><small>Illustrative build target</small></p>
+      </section>
       <nav class="chapter-nav" id="chapter-nav" aria-label="Build chapters" hidden>
+        <span class="chapter-label" aria-hidden="true">Build sequence</span>
         <button type="button" data-shot="2.2">Engine</button>
         <button type="button" data-shot="7.12">Brakes</button>
         <button type="button" data-shot="10.57">Exhaust</button>
@@ -42,12 +49,24 @@
         <h2>Built beyond stock.</h2>
         <a class="action" href="#services">Explore the services ↓</a>
       </div>
+      <div class="door-control" id="door-control" hidden>
+        <button class="action" id="open-door" type="button">Open garage door</button>
+      </div>
       <div class="drive-controls" id="drive-controls" hidden>
-        <output id="drive-speed" aria-label="Speed in kilometers per hour">0 km/h</output>
+        <div class="speedometer" id="speedometer" role="meter" aria-label="Speed in kilometers per hour" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0">
+          <span class="dial-number dial-zero" aria-hidden="true">0</span>
+          <span class="dial-number dial-mid" aria-hidden="true">100</span>
+          <span class="dial-number dial-max" aria-hidden="true">200</span>
+          <span class="dial-needle" aria-hidden="true"></span>
+          <span class="dial-unit" aria-hidden="true">km/h</span>
+        </div>
         <button id="gas-pedal" type="button" aria-label="Hold to accelerate"><span aria-hidden="true"></span></button>
         <small class="pedal-hint" aria-hidden="true">Hold to accelerate</small>
       </div>
-      <div class="film-strip" id="film-strip" hidden aria-hidden="true"><span id="film-chapter">The Supra</span><i><b id="film-progress"></b></i></div>
+      <div class="film-strip" id="film-strip" hidden aria-hidden="true">
+        <div><span id="film-chapter">The Supra</span><span id="film-destination" hidden></span></div>
+        <i><span id="film-target" hidden></span><b id="film-progress"></b></i>
+      </div>
       </div>
       </section>
       <section id="services" class="services">
@@ -71,6 +90,6 @@
     <script type="importmap">
       { "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" } }
     </script>
-    <script type="module" src="./src/preview.js"></script>
+    <script type="module" src="./src/preview.js?v=enclosed-workshop"></script>
   </body>
 </html>
